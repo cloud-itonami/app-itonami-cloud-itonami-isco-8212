@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isco-8212
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.elecassemblycoordisco8212.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isco-8212")
+  (:iri-base "https://itonami.cloud/ns/elec-assembly-coord-isco-8212#")
+
+  (class :elec-assembly-coord-isco-8212/AssemblyLine
+    (:extends [:kotoba/Resource])
+    (:implements [:elec-assembly-coord-isco-8212/DomainGovernedArtifact])
+    (:primary-key :elec-assembly-coord-isco-8212/lineId)
+    (:required [:elec-assembly-coord-isco-8212/lineId :elec-assembly-coord-isco-8212/lineName :elec-assembly-coord-isco-8212/capacityPerHour :elec-assembly-coord-isco-8212/isActive :elec-assembly-coord-isco-8212/lastCalibration])
+    (:invariant "Every TaskAssignment must have a corresponding GovernorDecision before execution; no task proceeds without governor approval.")
+    (:meaning "governor"))
+
+  (class :elec-assembly-coord-isco-8212/CrewMember
+    (:extends [:kotoba/Resource])
+    (:implements [:elec-assembly-coord-isco-8212/DomainGovernedArtifact])
+    (:primary-key :elec-assembly-coord-isco-8212/crewId)
+    (:required [:elec-assembly-coord-isco-8212/crewId :elec-assembly-coord-isco-8212/crewName :elec-assembly-coord-isco-8212/certificationLevel :elec-assembly-coord-isco-8212/isSafetyCertified :elec-assembly-coord-isco-8212/joinedAt :elec-assembly-coord-isco-8212/lineId])
+    (:invariant "A CrewMember with isSafetyCertified=false must not be assigned to any TaskAssignment on an active AssemblyLine.")
+    (:meaning "safety"))
+
+  (class :elec-assembly-coord-isco-8212/TaskAssignment
+    (:extends [:kotoba/Resource])
+    (:implements [:elec-assembly-coord-isco-8212/DomainGovernedArtifact])
+    (:primary-key :elec-assembly-coord-isco-8212/assignmentId)
+    (:required [:elec-assembly-coord-isco-8212/assignmentId :elec-assembly-coord-isco-8212/taskDescription :elec-assembly-coord-isco-8212/estimatedDurationMinutes :elec-assembly-coord-isco-8212/isCompleted :elec-assembly-coord-isco-8212/scheduledStart :elec-assembly-coord-isco-8212/crewId])
+    (:invariant "An AssemblyLine must have at least one non-expired SupplyOrder covering its current production cycle.")
+    (:meaning "logistics"))
+
+  (class :elec-assembly-coord-isco-8212/SupplyOrder
+    (:extends [:kotoba/Resource])
+    (:implements [:elec-assembly-coord-isco-8212/DomainGovernedArtifact])
+    (:primary-key :elec-assembly-coord-isco-8212/orderId)
+    (:required [:elec-assembly-coord-isco-8212/orderId :elec-assembly-coord-isco-8212/componentName :elec-assembly-coord-isco-8212/quantity :elec-assembly-coord-isco-8212/unitCost :elec-assembly-coord-isco-8212/expectedDelivery :elec-assembly-coord-isco-8212/lineId])
+    (:invariant "Once a GovernorDecision is recorded with isApproved set, its decidedAt timestamp and rationale must remain immutable.")
+    (:meaning "audit"))
+
+  (class :elec-assembly-coord-isco-8212/GovernorDecision
+    (:extends [:kotoba/Resource])
+    (:implements [:elec-assembly-coord-isco-8212/DomainGovernedArtifact])
+    (:primary-key :elec-assembly-coord-isco-8212/decisionId)
+    (:required [:elec-assembly-coord-isco-8212/decisionId :elec-assembly-coord-isco-8212/decisionType :elec-assembly-coord-isco-8212/rationale :elec-assembly-coord-isco-8212/isApproved :elec-assembly-coord-isco-8212/decidedAt :elec-assembly-coord-isco-8212/assignmentId])
+    (:invariant "A SafetyIncident with severityScore >= 4 must be resolved before the associated AssemblyLine resumes operation.")
+    (:meaning "safety"))
+
+  (class :elec-assembly-coord-isco-8212/SafetyIncident
+    (:extends [:kotoba/Resource])
+    (:implements [:elec-assembly-coord-isco-8212/DomainGovernedArtifact])
+    (:primary-key :elec-assembly-coord-isco-8212/incidentId)
+    (:required [:elec-assembly-coord-isco-8212/incidentId :elec-assembly-coord-isco-8212/incidentType :elec-assembly-coord-isco-8212/severityScore :elec-assembly-coord-isco-8212/isResolved :elec-assembly-coord-isco-8212/reportedAt :elec-assembly-coord-isco-8212/crewId])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "An electrical safety incident record tracked under the worker-safety invariant."))
+
+  (relation :elec-assembly-coord-isco-8212/lineHasCrewMembers
+    (:from :elec-assembly-coord-isco-8212/AssemblyLine)
+    (:to :elec-assembly-coord-isco-8212/CrewMember)
+    (:foreign-key :elec-assembly-coord-isco-8212/lineId))
+
+  (relation :elec-assembly-coord-isco-8212/crewMemberHasTaskAssignments
+    (:from :elec-assembly-coord-isco-8212/CrewMember)
+    (:to :elec-assembly-coord-isco-8212/TaskAssignment)
+    (:foreign-key :elec-assembly-coord-isco-8212/crewId))
+
+  (relation :elec-assembly-coord-isco-8212/assemblyLineHasSupplyOrders
+    (:from :elec-assembly-coord-isco-8212/AssemblyLine)
+    (:to :elec-assembly-coord-isco-8212/SupplyOrder)
+    (:foreign-key :elec-assembly-coord-isco-8212/lineId))
+
+  (relation :elec-assembly-coord-isco-8212/taskAssignmentTriggeredGovernorDecision
+    (:from :elec-assembly-coord-isco-8212/TaskAssignment)
+    (:to :elec-assembly-coord-isco-8212/GovernorDecision)
+    (:foreign-key :elec-assembly-coord-isco-8212/assignmentId))
+
+  (relation :elec-assembly-coord-isco-8212/crewMemberReportedSafetyIncident
+    (:from :elec-assembly-coord-isco-8212/CrewMember)
+    (:to :elec-assembly-coord-isco-8212/SafetyIncident)
+    (:foreign-key :elec-assembly-coord-isco-8212/crewId))
+
+  (action :elec-assembly-coord-isco-8212/schedule-assembly-task
+    (:target :elec-assembly-coord-isco-8212/TaskAssignment)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new task assignment linking a crew member to an assembly line work order, subject to governor approval."))
+
+  (action :elec-assembly-coord-isco-8212/approve-governor-decision
+    (:target :elec-assembly-coord-isco-8212/GovernorDecision)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks a pending governor decision as approved, enabling downstream task execution."))
+
+  (action :elec-assembly-coord-isco-8212/place-supply-order
+    (:target :elec-assembly-coord-isco-8212/SupplyOrder)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new supply order for electronic components needed by an assembly line."))
+
+  (action :elec-assembly-coord-isco-8212/report-safety-incident
+    (:target :elec-assembly-coord-isco-8212/SafetyIncident)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Logs a new electrical safety incident for investigation and resolution tracking."))
+
+  (action :elec-assembly-coord-isco-8212/certify-crew-member
+    (:target :elec-assembly-coord-isco-8212/CrewMember)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Updates a crew member's electrical safety certification status and level."))
+
+)
