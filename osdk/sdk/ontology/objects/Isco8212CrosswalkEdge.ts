@@ -1,8 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { CrewMember } from './CrewMember.js';
-import type { SupplyOrder } from './SupplyOrder.js';
+import type { Isco8212ConceptNode } from './Isco8212ConceptNode.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -16,38 +15,52 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace AssemblyLine {
+export namespace Isco8212CrosswalkEdge {
   export type PropertyKeys =
-    | 'capacityPerHour'
+    | 'canonicalTargetId'
+    | 'conceptNodeId'
     | 'createdAt'
+    | 'crosswalkEdgeId'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isActive'
-    | 'lastCalibration'
-    | 'lineId'
-    | 'lineName'
+    | 'mappingRelation'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'targetConceptCode'
+    | 'targetSchemeCode'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly crewMembers: CrewMember.ObjectSet;
-    readonly supplyOrders: SupplyOrder.ObjectSet;
+    readonly sourceConcept: $SingleLinkAccessor<Isco8212ConceptNode>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CapacityPerHour'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly capacityPerHour: $PropType['integer'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ConceptNodeId'
+     */
+    readonly conceptNodeId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CrosswalkEdgeId'
+     */
+    readonly crosswalkEdgeId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -69,27 +82,33 @@ export namespace AssemblyLine {
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'MappingRelation'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly mappingRelation: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastCalibration'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lastCalibration: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LineId'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly lineId: $PropType['string'];
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LineName'
+     *   display name: 'TargetConceptCode'
      */
-    readonly lineName: $PropType['string'] | undefined;
+    readonly targetConceptCode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TargetSchemeCode'
+     */
+    readonly targetSchemeCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -105,35 +124,35 @@ export namespace AssemblyLine {
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<AssemblyLine, AssemblyLine.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Isco8212CrosswalkEdge, Isco8212CrosswalkEdge.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof AssemblyLine.Props = keyof AssemblyLine.Props,
-  > = $Osdk.Instance<AssemblyLine, OPTIONS, K>;
+    K extends keyof Isco8212CrosswalkEdge.Props = keyof Isco8212CrosswalkEdge.Props,
+  > = $Osdk.Instance<Isco8212CrosswalkEdge, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof AssemblyLine.Props = keyof AssemblyLine.Props,
+    K extends keyof Isco8212CrosswalkEdge.Props = keyof Isco8212CrosswalkEdge.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface AssemblyLine extends $ObjectTypeDefinition {
+export interface Isco8212CrosswalkEdge extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'AssemblyLine';
-  primaryKeyApiName: 'lineId';
+  apiName: 'Isco8212CrosswalkEdge';
+  primaryKeyApiName: 'crosswalkEdgeId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: AssemblyLine.ObjectSet;
-    props: AssemblyLine.Props;
-    linksType: AssemblyLine.Links;
-    strictProps: AssemblyLine.StrictProps;
-    requiredProps: 'lineId';
-    apiName: 'AssemblyLine';
-    description: 'A physical electrical/electronic equipment assembly line managed by the scheduling coordination practice.';
-    displayName: 'Assembly Line';
+    objectSet: Isco8212CrosswalkEdge.ObjectSet;
+    props: Isco8212CrosswalkEdge.Props;
+    linksType: Isco8212CrosswalkEdge.Links;
+    strictProps: Isco8212CrosswalkEdge.StrictProps;
+    requiredProps: 'crosswalkEdgeId';
+    apiName: 'Isco8212CrosswalkEdge';
+    description: 'Deterministic typed crosswalk link connecting ISCO-8212 concepts to external registries.';
+    displayName: 'ISCO-8212 Crosswalk Edge';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -141,31 +160,42 @@ export interface AssemblyLine extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      crewMembers: $ObjectMetadata.Link<CrewMember, true>;
-      supplyOrders: $ObjectMetadata.Link<SupplyOrder, true>;
+      sourceConcept: $ObjectMetadata.Link<Isco8212ConceptNode, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'lineId';
+    primaryKeyApiName: 'crosswalkEdgeId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'CapacityPerHour'
+       *   display name: 'CanonicalTargetId'
        */
-      capacityPerHour: $PropertyDef<'integer', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ConceptNodeId'
+       */
+      conceptNodeId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CrosswalkEdgeId'
+       */
+      crosswalkEdgeId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -187,27 +217,33 @@ export interface AssemblyLine extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'MappingRelation'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      mappingRelation: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastCalibration'
+       *   display name: 'OntologyVerificationState'
        */
-      lastCalibration: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LineId'
+       *   display name: 'RepositoryAnchorId'
        */
-      lineId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LineName'
+       *   display name: 'TargetConceptCode'
        */
-      lineName: $PropertyDef<'string', 'nullable', 'single'>;
+      targetConceptCode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TargetSchemeCode'
+       */
+      targetSchemeCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -221,21 +257,21 @@ export interface AssemblyLine extends $ObjectTypeDefinition {
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
-    rid: 'ri.AssemblyLine';
+    rid: 'ri.Isco8212CrosswalkEdge';
     status: 'ACTIVE';
-    titleProperty: 'lineId';
+    titleProperty: 'crosswalkEdgeId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const AssemblyLine = {
+export const Isco8212CrosswalkEdge = {
   type: 'object',
-  apiName: 'AssemblyLine',
+  apiName: 'Isco8212CrosswalkEdge',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'lineId',
+  primaryKeyApiName: 'crosswalkEdgeId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.AssemblyLine',
+    rid: 'ri.Isco8212CrosswalkEdge',
   },
-} satisfies AssemblyLine & { internalDoNotUseMetadata: { rid: string } } as AssemblyLine;
+} satisfies Isco8212CrosswalkEdge & { internalDoNotUseMetadata: { rid: string } } as Isco8212CrosswalkEdge;
